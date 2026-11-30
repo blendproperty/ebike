@@ -296,3 +296,12 @@
 - Merge. Fast-forward promotion from `d4425c4`. No pull request merge.
 - Deployment and configuration. Replaced the fleet API and staff web edge from `/opt/ebike-fleet-releases/4c5ff890ea52` using the dedicated and staff-access Compose files. Retained the previous images and a protected fleet state snapshot for rollback.
 - Live production verification. The pre-existing 10-corner precinct matched the snapshot, five fleet records remained readable, both MQTT subscriptions connected, anonymous staff map access returned 401, and the new RideLink app read the map feed over private TLS. No confirmed hub footprints have been entered in production. Signed-in staff placement and rider acceptance on a physical handset remain open. Existing enrollment mail, physical telemetry and SIM/APN, recovery and operating gates remain open.
+
+## 2026-11-30 — One-tap lock-up hub pins and editor containment
+
+- Implementation. Added Pin and Outline options. Pin is the default for a new hub and can be saved after one tap. Existing outlines remain editable. Contained Leaflet's drawing layer and allowed the editor fields and controls to wrap within the map panel.
+- Testing. Next.js production build, Node syntax, Compose and Nginx validation, and existing fleet HTTP/MQTT regression passed. In a 390 px touch-browser test a pin saved and reloaded after changing its location, and both outline editing and SIM settings were preserved. A 320 px browser reproduced the map overflow before the fix and verified that the panel and editor fit after it.
+- Commit and push. Source `f6b0f3ae3b46` pushed on `codex/hub-pins` and promoted with this record to main. Companion RideLink source `d257fad7dbf2`.
+- Merge. Fast-forward promotion from `d95a365`. No pull request merge.
+- Deployment and configuration. Replaced the fleet API and staff edge using the dedicated and staff access configuration at `/opt/ebike-fleet-releases/f6b0f3ae3b46`. Retained previous images and a protected state snapshot. Saved the requested Midpoint Hub pin using the exact coordinates in the owner's Google Maps link.
+- Live production verification. Read back the Midpoint Hub pin from the fleet API and the RideLink container over private TLS. Verified that the existing precinct points were unchanged, five records remained readable, both MQTT subscriptions connected, and anonymous map-data access returned 401. Signed-in pin editing and rider readback on a physical handset remain open. Existing enrollment mail, telemetry, SIM/APN, recovery and operating gates remain open.
