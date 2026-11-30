@@ -2,9 +2,9 @@
 
 The dedicated fleet edge can use the staff-access Compose override to replace the browser password prompt with a landing page and Authelia. A named account in the `fleet-staff` group must complete two-factor authentication to access the dashboard, Settings and staff APIs.
 
-## Reset the current browser prompt password
+## Rotate the legacy rollback password
 
-On the dedicated VPS, the active Basic Auth configuration reads `/var/lib/ebike-dedicated/edge/staff.htpasswd`. Before rotating the legacy login, tell staff who use it and plan a private handoff. The on-call administrator can run the following from an interactive root shell. Supply the existing username when prompted. OpenSSL prompts for the new password and confirmation. The update preserves other entries and publishes the complete file atomically.
+On the dedicated VPS, the retained Basic Auth configuration reads `/var/lib/ebike-dedicated/edge/staff.htpasswd`. Before rotating the legacy login, tell staff who use it and plan a private handoff. The on-call administrator can run the following from an interactive root shell. Supply the existing username when prompted. OpenSSL prompts for the new password and confirmation. The update preserves other entries and publishes the complete file atomically.
 
 ```bash
 (

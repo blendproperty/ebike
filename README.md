@@ -15,7 +15,7 @@ Keep the broker credentials and fleet link configuration in `/var/lib/ebike-dedi
 
 Validate with `docker compose -f deploy/dedicated/compose.yaml config -q`, then use Compose to build `fleet` and `edge` and start the stack. Verify authenticated dashboard and Settings access, both MQTT subscriptions, RideLink database health and the private fleet connection. The shared VPS instructions below describe the former deployment.
 
-For the current dashboard password and the optional two-factor rollout, see [Fleet staff access](deploy/dedicated/staff-access/README.md).
+For staff sign-in, password recovery and the Basic Auth rollback, see [Fleet staff access](deploy/dedicated/staff-access/README.md).
 
 ## VPS scaffold (not deployed)
 
