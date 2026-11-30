@@ -305,3 +305,12 @@
 - Merge. Fast-forward promotion from `d95a365`. No pull request merge.
 - Deployment and configuration. Replaced the fleet API and staff edge using the dedicated and staff access configuration at `/opt/ebike-fleet-releases/f6b0f3ae3b46`. Retained previous images and a protected state snapshot. Saved the requested Midpoint Hub pin using the exact coordinates in the owner's Google Maps link.
 - Live production verification. Read back the Midpoint Hub pin from the fleet API and the RideLink container over private TLS. Verified that the existing precinct points were unchanged, five records remained readable, both MQTT subscriptions connected, and anonymous map-data access returned 401. Signed-in pin editing and rider readback on a physical handset remain open. Existing enrollment mail, telemetry, SIM/APN, recovery and operating gates remain open.
+
+## 2026-11-30 — Readable fleet hub names and route distance
+
+- Implementation. Fixed the intrinsic width of map labels. Added a metric scale, From and To hub selection, straight-line distance, and a route trace with bend editing and live distance. Traces are session-local measurements. Paths, entrances and access rules require operator judgment on site.
+- Testing. Static production export built with webpack. The HTTP and MQTT regression passed against a local simulator. Chromium at 1440, 390 and 320 px confirmed both labels stay on one line, the two saved coordinates are 680 m apart, and route tracing, undo, reverse and endpoint changes work without writing map data. Browser interactions used isolated map responses and tile fixtures.
+- Commit and push. Candidate branch codex/ebike-hub-distances-20261130.
+- Merge. Pending promotion from the current main head.
+- Deployment and configuration. Candidate updates the staff web edge only. Production build, deployment and verification are pending.
+- Live production verification. Before deployment, a read-only fleet API check confirmed the saved Midpoint Hub and Coffee Pod pins. The measured rideable route, staff acceptance, rider handset checks, physical telemetry, SIM/APN, enrollment mail and recovery and operating gates remain open.

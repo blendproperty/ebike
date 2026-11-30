@@ -46,7 +46,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #3473
 .map-key{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;color:#52665b;font-size:12px}
 .map-key span{display:inline-flex;align-items:center;gap:6px}
 .map-key i{width:14px;height:10px;border-radius:3px;border:1px solid #047857;background:#cce9dd}
-.map-key span:last-child i{border-color:#9a4108;background:#f9cc9a}
+.map-key .map-key-hub i{border-color:#9a4108;background:#f9cc9a}
 .hub-panel{padding:18px;border-left:1px solid #e0e8df;background:#f7faf5}
 .hub-heading span{font-size:13px;font-weight:750;background:#e5eee0;border-radius:999px;padding:3px 8px}
 .hub-panel .subtitle,.hub-empty{margin:7px 0 14px;font-size:13px;color:#52665b}
@@ -65,7 +65,20 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #3473
 .map-editor input{min-width:0;width:100%;font:inherit;border:1px solid #b7cab9;border-radius:6px;padding:8px 10px}
 .map-editor .actions{margin-top:10px;gap:6px;flex-wrap:wrap}
 .map-editor button{max-width:100%;white-space:normal}
-.leaflet-tooltip.hub-map-label{max-width:170px;white-space:normal;overflow-wrap:anywhere}
+/* Absolute Leaflet tooltips need an explicit intrinsic width when anchored to a point. */
+.leaflet-tooltip.hub-map-label{width:max-content;max-width:170px;white-space:normal;overflow-wrap:anywhere}
+.map-key .map-key-route i{height:0;border:0;border-top:3px dashed #2159a2;border-radius:0;background:none}
+.map-key .map-key-route.is-traced i{border-top-style:solid}
+.route-panel{margin-top:14px;padding:12px;border:1px solid #d9e2d9;border-radius:10px;background:#f7faf5}
+.route-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.route-heading h2{margin:0}
+.route-hubs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.route-hubs label{min-width:0;display:grid;gap:4px;font-size:13px;font-weight:650}
+.route-hubs select{min-width:0;width:100%;font:inherit;color:#203d30;background:#fff;border:1px solid #b7cab9;border-radius:7px;padding:8px}
+.route-distances{display:flex;gap:12px 20px;flex-wrap:wrap;margin:10px 0 0}
+.route-distances dt{font-size:12px;color:#52665b}
+.route-distances dd{margin:2px 0 0;font-weight:750;color:#214e86}
+.route-panel .actions{flex-wrap:wrap;gap:6px}
 @media(max-width:480px){.hub-editor-fields{grid-template-columns:minmax(0,1fr)}}
 .fleet-inventory{margin-top:24px;background:#fff;border:1px solid #d9e2d9;border-radius:14px;overflow:hidden}
 .fleet-inventory-head{padding:17px 18px 13px}
