@@ -2,18 +2,20 @@
 
 const { randomUUID } = require('node:crypto');
 
+function normalizePoint(point) {
+  if (!Array.isArray(point) || point.length !== 2 || !point.every(Number.isFinite) ||
+      Math.abs(point[0] - (-25.9997972)) > 0.03 || Math.abs(point[1] - 28.1225297) > 0.03) {
+    throw Error('Draw the boundary around the Tonetti Street precinct.');
+  }
+  return point.map(value => Math.round(value * 1e6) / 1e6);
+}
+
 // Rings use [latitude, longitude] and close implicitly.
 function normalizeBoundary(boundary) {
   if (!Array.isArray(boundary) || boundary.length < 3 || boundary.length > 64) {
     throw Error('Draw a boundary with 3 to 64 corners.');
   }
-  const points = boundary.map(point => {
-    if (!Array.isArray(point) || point.length !== 2 || !point.every(Number.isFinite) ||
-        Math.abs(point[0] - (-25.9997972)) > 0.03 || Math.abs(point[1] - 28.1225297) > 0.03) {
-      throw Error('Draw the boundary around the Tonetti Street precinct.');
-    }
-    return point.map(value => Math.round(value * 1e6) / 1e6);
-  });
+  const points = boundary.map(normalizePoint);
   if (new Set(points.map(point => point.join(','))).size !== points.length) {
     throw Error('Each boundary corner must be different.');
   }
@@ -67,7 +69,10 @@ function precinctUpdate(state, data) {
   if (hubs.some(item => item.id !== hub.id && item.name.toLowerCase() === name.toLowerCase())) {
     throw Error('A hub already uses this name.');
   }
-  const entry = { id: hub.id ?? randomUUID(), name, boundary: normalizeBoundary(hub.boundary) };
+  const boundary = Array.isArray(hub.boundary) && hub.boundary.length === 1
+    ? [normalizePoint(hub.boundary[0])]
+    : normalizeBoundary(hub.boundary);
+  const entry = { id: hub.id ?? randomUUID(), name, boundary };
   return { precinctHubs: hub.id == null ? [...hubs, entry] : hubs.map(item => item.id === hub.id ? entry : item) };
 }
 

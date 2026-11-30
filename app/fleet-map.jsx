@@ -22,11 +22,16 @@ export default function FleetMap() {
   const boundary = geometry?.boundary;
   const hubs = geometry?.hubs;
   const editingHub = draft?.kind === 'hub';
+  const placingPin = editingHub && draft.shape === 'pin';
 
   function addCorner(point) {
-    setDraft(current => current && current.points.length < 64
-      ? { ...current, points: [...current.points, [point.lat, point.lng]] }
-      : current);
+    setDraft(current => {
+      if (!current) return current;
+      const location = [point.lat, point.lng];
+      if (current.shape === 'pin') return { ...current, points: [location] };
+      if (current.points.length >= 64) return current;
+      return { ...current, points: [...current.points, location] };
+    });
   }
 
   useEffect(() => {
@@ -67,8 +72,12 @@ export default function FleetMap() {
       if (hub.id === draft?.id) continue;
       const label = document.createElement('span');
       label.textContent = hub.name;
-      L.polygon(hub.boundary, hubStyle).addTo(layer)
-        .bindTooltip(label, { permanent: true, direction: 'center', className: 'hub-map-label', opacity: 1 });
+      const single = hub.boundary.length === 1;
+      const feature = single
+        ? L.circleMarker(hub.boundary[0], { ...hubStyle, radius: 8, color: '#fff', fillOpacity: 1 })
+        : L.polygon(hub.boundary, hubStyle);
+      feature.addTo(layer)
+        .bindTooltip(label, { permanent: true, direction: single ? 'top' : 'center', offset: single ? [0, -8] : [0, 0], className: 'hub-map-label', opacity: 1 });
     }
     if (!draft) return;
     const points = draft.points;
@@ -80,14 +89,16 @@ export default function FleetMap() {
 
   function start(kind, hub) {
     setStatus('');
-    setDraft({ kind, id: hub?.id, name: hub?.name ?? '', points: hub?.boundary ?? [] });
+    const shape = kind === 'hub' && (!hub || hub.boundary.length === 1) ? 'pin' : 'outline';
+    setDraft({ kind, shape, id: hub?.id, name: hub?.name ?? '', points: hub?.boundary ?? [] });
     drawing.current = true;
     if (hub) focusHub(hub);
     else if (kind === "hub") element.current.scrollIntoView({ block: "nearest" });
   }
 
   function focusHub(hub) {
-    map.current.fitBounds(hub.boundary, { padding: [46, 46], maxZoom: 19 });
+    if (hub.boundary.length === 1) map.current.setView(hub.boundary[0], 19);
+    else map.current.fitBounds(hub.boundary, { padding: [46, 46], maxZoom: 19 });
     element.current.scrollIntoView({ block: 'nearest' });
   }
 
@@ -135,15 +146,29 @@ export default function FleetMap() {
         <div className="map-key"><span><i /> Precinct boundary</span><span><i /> Lock-up hub</span></div>
         {draft && (
           <div className="map-editor">
-            {editingHub && <label>Hub name<input autoComplete="off" maxLength={60} value={draft.name} disabled={saving}
-              onChange={event => setDraft({ ...draft, name: event.target.value })} /></label>}
-            <p className="precinct-note">Tap each corner of the {editingHub ? 'lock-up area' : 'precinct'}. Use at least three corners. {draft.points.length} / 64</p>
+            {editingHub && (
+              <div className="hub-editor-fields">
+                <label>Hub name<input autoComplete="off" maxLength={60} value={draft.name} disabled={saving}
+                  onChange={event => setDraft({ ...draft, name: event.target.value })} /></label>
+                <div className="hub-shape" role="group" aria-label="Hub shape">
+                  {['pin', 'outline'].map(shape => (
+                    <button className="fleet-button" type="button" key={shape} disabled={saving} aria-pressed={draft.shape === shape}
+                      onClick={() => { if (shape !== draft.shape) setDraft({ ...draft, shape, points: [] }); }}>
+                      {shape === 'pin' ? 'Pin' : 'Outline'}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+            <p className="precinct-note">{placingPin
+              ? draft.points.length ? 'Pin placed. Tap another spot to move it, or save the hub.' : 'Tap the map once to place the hub pin.'
+              : <>Tap each corner of the {editingHub ? 'lock-up area' : 'precinct'}. Use at least three corners. {draft.points.length} / 64</>}</p>
             <div className="actions">
-              <button className="fleet-button" type="button" onClick={() => addCorner(map.current.getCenter())} disabled={saving || draft.points.length >= 64}>Add map centre</button>
+              <button className="fleet-button" type="button" onClick={() => addCorner(map.current.getCenter())} disabled={saving || draft.points.length >= 64}>{placingPin ? "Pin map centre" : "Add map centre"}</button>
               <button className="fleet-button" type="button" onClick={() => setDraft({ ...draft, points: draft.points.slice(0, -1) })} disabled={saving || !draft.points.length}>Undo</button>
               <button className="fleet-button" type="button" onClick={() => setDraft({ ...draft, points: [] })} disabled={saving || !draft.points.length}>Clear points</button>
               <button className="fleet-button" type="button" onClick={cancel} disabled={saving}>Cancel</button>
-              <button className="settings-link" type="button" disabled={saving || draft.points.length < 3 || (editingHub && !draft.name.trim())}
+              <button className="settings-link" type="button" disabled={saving || draft.points.length < (placingPin ? 1 : 3) || (editingHub && !draft.name.trim())}
                 onClick={() => editingHub
                   ? save({ hub: { id: draft.id, name: draft.name, boundary: draft.points } }, 'Lock-up hub saved.')
                   : save({ boundary: draft.points }, 'Precinct boundary saved.')}>{saving ? 'Saving…' : editingHub ? 'Save hub' : 'Save boundary'}</button>
