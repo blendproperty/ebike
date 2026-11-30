@@ -2,7 +2,7 @@
 const http=require('http'),fs=require('fs'),path=require('path'),mqtt=require('mqtt');
 const { fixtureId, parseReport } = require('./fitcoo');
 const { startFleetLink } = require('./fleet-link');
-const { normalizeBoundary } = require('./precinct');
+const { precinctView, precinctUpdate } = require('./precinct');
 const config=JSON.parse(fs.readFileSync(process.env.EBIKE_BROKER_CONFIG,'utf8'));
 const file=process.env.EBIKE_STATE_PATH;if(!file)throw Error('EBIKE_STATE_PATH required');
 let state={bikes:{},settings:{apn:'',provider:''},messages:0,lastMessage:null};
@@ -41,7 +41,7 @@ const server=http.createServer((req,res)=>{
    res.writeHead(code, { 'Content-Type': 'application/json' });
    res.end(JSON.stringify(data));
   };
-  if (req.method === 'GET') return reply(200, { boundary: state.precinctBoundary ?? null });
+  if (req.method === 'GET') return reply(200, precinctView(state));
   if (req.method !== 'POST') return reply(405, { error: 'Method not allowed.' });
   if (!req.headers.origin || req.headers.origin !== process.env.EBIKE_DASHBOARD_ORIGIN) {
    return reply(403, { error: 'Origin not allowed.' });
@@ -61,22 +61,23 @@ const server=http.createServer((req,res)=>{
   });
   req.on('end', () => {
    if (tooLarge) return reply(413, { error: 'Boundary is too large.' });
-   let boundary;
+   let patch;
    try {
-    boundary = normalizeBoundary(JSON.parse(body)?.boundary);
+    patch = precinctUpdate(state, JSON.parse(body));
    } catch (error) {
     return reply(400, { error: error instanceof SyntaxError ? 'Invalid JSON.' : error.message });
    }
-   const prior = state.precinctBoundary;
-   state.precinctBoundary = boundary;
+   const key = Object.keys(patch)[0];
+   const prior = state[key];
+   Object.assign(state, patch);
    try {
     save();
    } catch (error) {
-    state.precinctBoundary = prior;
+    state[key] = prior;
     console.error('Failed to persist the precinct boundary:', error.message);
-    return reply(500, { error: 'Could not save the boundary. Try again.' });
+    return reply(500, { error: 'Could not save the map change. Try again.' });
    }
-   return reply(200, { boundary });
+   return reply(200, precinctView(state));
   });
   return;
  }

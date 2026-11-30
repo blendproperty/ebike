@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const https = require('node:https');
 const mqtt = require('mqtt');
 const { fixtureId, parseReport } = require('./fitcoo');
+const { precinctView } = require('./precinct');
 
 const validId = /^[A-Za-z0-9_-]{1,32}$/;
 
@@ -34,7 +35,7 @@ function startFleetLink(state, save) {
       return res.end('{}');
     }
     if (req.method === "GET" && req.url === "/precinct") {
-      return res.end(JSON.stringify({ boundary: state.precinctBoundary ?? null }));
+      return res.end(JSON.stringify(precinctView(state)));
     }
     const match = /^\/units\/([A-Za-z0-9_-]{1,32})$/.exec(req.url);
     const bike = req.method === 'GET' && match && units.has(match[1]) && pilotBikes[match[1]];

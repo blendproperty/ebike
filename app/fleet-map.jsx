@@ -6,21 +6,27 @@ import { useEffect, useRef, useState } from 'react';
 
 const site = [-25.9997972, 28.1225297];
 const google = 'https://www.google.com/maps/@-25.9997108,28.123131,1648m/data=!3m1!1e3';
+const precinctStyle = { color: '#047857', fillColor: '#10b981', weight: 3, fillOpacity: 0.18, interactive: false };
+const hubStyle = { color: '#9a4108', fillColor: '#f69d3b', weight: 3, fillOpacity: 0.62 };
 
 export default function FleetMap() {
   const element = useRef(null);
   const map = useRef(null);
-  const outline = useRef(null);
+  const features = useRef(null);
   const drawing = useRef(false);
-  const [boundary, setBoundary] = useState(null);
+  const [geometry, setGeometry] = useState(null);
   const [draft, setDraft] = useState(null);
-  const [loaded, setLoaded] = useState(false);
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState('');
   const [tileError, setTileError] = useState(false);
+  const boundary = geometry?.boundary;
+  const hubs = geometry?.hubs;
+  const editingHub = draft?.kind === 'hub';
 
   function addCorner(point) {
-    setDraft(points => points && points.length < 64 ? [...points, [point.lat, point.lng]] : points);
+    setDraft(current => current && current.points.length < 64
+      ? { ...current, points: [...current.points, [point.lat, point.lng]] }
+      : current);
   }
 
   useEffect(() => {
@@ -31,9 +37,9 @@ export default function FleetMap() {
       keepBuffer: 1,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
     }).on('tileerror', () => setTileError(true)).on('tileload', () => setTileError(false)).addTo(view);
-    L.circleMarker(site, { radius: 7, color: '#fff', weight: 2, fillColor: '#193f30', fillOpacity: 1 })
+    L.circleMarker(site, { radius: 6, color: '#fff', weight: 2, fillColor: '#193f30', fillOpacity: 1 })
       .addTo(view).bindPopup('162 Tonetti Street, Midrand');
-    outline.current = L.layerGroup().addTo(view);
+    features.current = L.layerGroup().addTo(view);
     view.on('click', event => { if (drawing.current) addCorner(event.latlng); });
     map.current = view;
     const observer = new ResizeObserver(() => view.invalidateSize({ pan: false }));
@@ -41,50 +47,72 @@ export default function FleetMap() {
     const controller = new AbortController();
     fetch('/api/precinct', { signal: controller.signal })
       .then(response => {
-        if (!response.ok) throw Error('Could not load the saved boundary.');
+        if (!response.ok) throw Error('The saved map could not be loaded.');
         return response.json();
       })
       .then(data => {
         if (controller.signal.aborted) return;
-        setBoundary(data.boundary);
-        setLoaded(true);
-        if (data.boundary) view.fitBounds(data.boundary, { padding: [24, 24], maxZoom: 17 });
+        setGeometry(data);
+        if (data.boundary) view.fitBounds(data.boundary, { padding: [28, 28], maxZoom: 17 });
       })
       .catch(error => { if (!controller.signal.aborted) setStatus(error.message); });
     return () => { controller.abort(); observer.disconnect(); view.remove(); };
   }, []);
 
   useEffect(() => {
-    const layer = outline.current;
-    const points = draft ?? boundary ?? [];
+    const layer = features.current;
     layer.clearLayers();
-    const style = { color: '#047857', fillColor: '#10b981', weight: 3, fillOpacity: 0.22, interactive: false };
+    if (boundary && draft?.kind !== 'precinct') L.polygon(boundary, precinctStyle).addTo(layer);
+    for (const hub of hubs ?? []) {
+      if (hub.id === draft?.id) continue;
+      const label = document.createElement('span');
+      label.textContent = hub.name;
+      L.polygon(hub.boundary, hubStyle).addTo(layer)
+        .bindTooltip(label, { permanent: true, direction: 'center', className: 'hub-map-label', opacity: 1 });
+    }
+    if (!draft) return;
+    const points = draft.points;
+    const style = draft.kind === 'hub' ? { ...hubStyle, interactive: false, dashArray: '6 4' } : precinctStyle;
     if (points.length > 2) L.polygon(points, style).addTo(layer);
     else if (points.length > 1) L.polyline(points, style).addTo(layer);
-    if (draft) points.forEach(point => L.circleMarker(point, { ...style, radius: 5, fillOpacity: 1 }).addTo(layer));
-  }, [boundary, draft]);
+    points.forEach(point => L.circleMarker(point, { ...style, radius: 5, fillOpacity: 1, dashArray: undefined }).addTo(layer));
+  }, [boundary, draft, hubs]);
 
-  function finishDrawing() {
-    drawing.current = false;
-    setDraft(null);
+  function start(kind, hub) {
+    setStatus('');
+    setDraft({ kind, id: hub?.id, name: hub?.name ?? '', points: hub?.boundary ?? [] });
+    drawing.current = true;
+    if (hub) focusHub(hub);
+    else if (kind === "hub") element.current.scrollIntoView({ block: "nearest" });
   }
 
-  async function saveBoundary() {
+  function focusHub(hub) {
+    map.current.fitBounds(hub.boundary, { padding: [46, 46], maxZoom: 19 });
+    element.current.scrollIntoView({ block: 'nearest' });
+  }
+
+  function cancel() {
+    drawing.current = false;
+    setDraft(null);
+    setStatus('');
+  }
+
+  async function save(payload, message) {
     setSaving(true);
     drawing.current = false;
     try {
       const response = await fetch('/api/precinct', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ boundary: draft }),
+        body: JSON.stringify(payload),
       });
-      const data = await response.json();
-      if (!response.ok) throw Error(data.error || 'Could not save the boundary.');
-      setBoundary(data.boundary);
-      finishDrawing();
-      setStatus('Precinct boundary saved.');
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw Error(data.error || 'Could not save the map change.');
+      setGeometry(data);
+      cancel();
+      setStatus(message);
     } catch (error) {
-      drawing.current = true;
+      drawing.current = Boolean(draft);
       setStatus(error.message);
     } finally {
       setSaving(false);
@@ -92,31 +120,56 @@ export default function FleetMap() {
   }
 
   return (
-    <section className="card" id="map">
-      <div className="card-head precinct-header">
-        <div><h2>Fleet map</h2><p className="subtitle">162 Tonetti Street, Midrand</p></div>
-        <a className="precinct-satellite" href={google} target="_blank" rel="noreferrer">Google satellite view</a>
-      </div>
-      <div ref={element} className="precinct-map" role="region" aria-label="Tonetti Street precinct map" />
-      {tileError && <p className="precinct-note">Map tiles are temporarily unavailable.</p>}
-      <div className="actions precinct-actions">
-        {draft ? (
-          <>
-            <button type="button" onClick={() => addCorner(map.current.getCenter())} disabled={saving || draft.length >= 64}>Add map centre</button>
-            <button type="button" onClick={() => setDraft(draft.slice(0, -1))} disabled={saving || !draft.length}>Undo</button>
-            <button type="button" onClick={() => { finishDrawing(); setStatus(''); }} disabled={saving}>Cancel</button>
-            <button type="button" className="settings-link" onClick={saveBoundary} disabled={saving || draft.length < 3}>{saving ? 'Saving…' : 'Save boundary'}</button>
-          </>
-        ) : (
-          <button type="button" className="settings-link" disabled={!loaded} onClick={() => {
-            setStatus('');
-            setDraft([]);
-            drawing.current = true;
-          }}>{boundary ? 'Redraw precinct' : 'Draw precinct'}</button>
+    <section className="map-workbench" id="map" aria-label="Precinct and lock-up hubs">
+      <div className="map-board">
+        <div className="map-heading">
+          <div><h2>Precinct map</h2><p className="subtitle">162 Tonetti Street, Midrand</p></div>
+          <div className="actions map-links">
+            <a href={google} target="_blank" rel="noreferrer">Satellite view ↗</a>
+            <button className="fleet-button" type="button" disabled={!geometry || !!draft || saving}
+              onClick={() => start('precinct')}>{boundary ? 'Redraw precinct' : 'Draw precinct'}</button>
+          </div>
+        </div>
+        <div ref={element} className={'precinct-map' + (draft ? ' is-drawing' : '')} role="region" aria-label="Tonetti Street precinct map" />
+        {tileError && <p className="precinct-note">Map tiles are temporarily unavailable.</p>}
+        <div className="map-key"><span><i /> Precinct boundary</span><span><i /> Lock-up hub</span></div>
+        {draft && (
+          <div className="map-editor">
+            {editingHub && <label>Hub name<input autoComplete="off" maxLength={60} value={draft.name} disabled={saving}
+              onChange={event => setDraft({ ...draft, name: event.target.value })} /></label>}
+            <p className="precinct-note">Tap each corner of the {editingHub ? 'lock-up area' : 'precinct'}. Use at least three corners. {draft.points.length} / 64</p>
+            <div className="actions">
+              <button className="fleet-button" type="button" onClick={() => addCorner(map.current.getCenter())} disabled={saving || draft.points.length >= 64}>Add map centre</button>
+              <button className="fleet-button" type="button" onClick={() => setDraft({ ...draft, points: draft.points.slice(0, -1) })} disabled={saving || !draft.points.length}>Undo</button>
+              <button className="fleet-button" type="button" onClick={() => setDraft({ ...draft, points: [] })} disabled={saving || !draft.points.length}>Clear points</button>
+              <button className="fleet-button" type="button" onClick={cancel} disabled={saving}>Cancel</button>
+              <button className="settings-link" type="button" disabled={saving || draft.points.length < 3 || (editingHub && !draft.name.trim())}
+                onClick={() => editingHub
+                  ? save({ hub: { id: draft.id, name: draft.name, boundary: draft.points } }, 'Lock-up hub saved.')
+                  : save({ boundary: draft.points }, 'Precinct boundary saved.')}>{saving ? 'Saving…' : editingHub ? 'Save hub' : 'Save boundary'}</button>
+            </div>
+          </div>
         )}
+        {status && <p className="precinct-note" role="status">{status}</p>}
       </div>
-      {draft && <p className="precinct-note">Tap or click each corner in order. Saving closes the outline. {draft.length} / 64 corners.</p>}
-      {status && <p className="precinct-note" role="status">{status}</p>}
+      <aside className="hub-panel" aria-label="Lock-up hubs">
+        <div className="hub-heading"><h2>Lock-up hubs</h2><span>{hubs?.length ?? '–'}</span></div>
+        <p className="subtitle">Areas where riders collect and lock bikes.</p>
+        <button className="settings-link" type="button" disabled={!geometry || !!draft || saving} onClick={() => start('hub')}>Add hub</button>
+        {hubs?.length === 0 && <p className="hub-empty">No lock-up hubs have been marked.</p>}
+        <ul>
+          {hubs?.map(hub => (
+            <li key={hub.id}>
+              <button className="hub-name" type="button" onClick={() => focusHub(hub)}>{hub.name}</button>
+              <div className="actions">
+                <button className="hub-action" type="button" disabled={!!draft || saving} onClick={() => start('hub', hub)}>Edit</button>
+                <button className="hub-action" type="button" disabled={!!draft || saving}
+                  onClick={() => { if (window.confirm('Remove ' + hub.name + ' from the precinct map?')) save({ removeHub: hub.id }, 'Lock-up hub removed.'); }}>Remove</button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </aside>
     </section>
   );
 }

@@ -1,5 +1,7 @@
 'use strict';
 
+const { randomUUID } = require('node:crypto');
+
 // Rings use [latitude, longitude] and close implicitly.
 function normalizeBoundary(boundary) {
   if (!Array.isArray(boundary) || boundary.length < 3 || boundary.length > 64) {
@@ -43,4 +45,30 @@ function normalizeBoundary(boundary) {
   if (!area) throw Error('The boundary must enclose an area.');
   return points;
 }
-module.exports = { normalizeBoundary };
+function precinctView(state) {
+  return { boundary: state.precinctBoundary ?? null, hubs: state.precinctHubs ?? [] };
+}
+
+function precinctUpdate(state, data) {
+  if (!data || typeof data !== 'object') throw Error('Expected a map edit.');
+  if (Object.hasOwn(data, 'boundary')) return { precinctBoundary: normalizeBoundary(data.boundary) };
+
+  const hubs = state.precinctHubs ?? [];
+  if (Object.hasOwn(data, 'removeHub')) {
+    if (!hubs.some(hub => hub.id === data.removeHub)) throw Error('This hub no longer exists.');
+    return { precinctHubs: hubs.filter(hub => hub.id !== data.removeHub) };
+  }
+
+  const hub = data.hub;
+  const name = typeof hub?.name === 'string' ? hub.name.trim().replace(/\s+/g, ' ') : '';
+  if (!name || name.length > 60) throw Error('Enter a hub name of up to 60 characters.');
+  if (hub.id != null && !hubs.some(item => item.id === hub.id)) throw Error('This hub no longer exists.');
+  if (hub.id == null && hubs.length >= 24) throw Error('A precinct can have up to 24 hubs.');
+  if (hubs.some(item => item.id !== hub.id && item.name.toLowerCase() === name.toLowerCase())) {
+    throw Error('A hub already uses this name.');
+  }
+  const entry = { id: hub.id ?? randomUUID(), name, boundary: normalizeBoundary(hub.boundary) };
+  return { precinctHubs: hub.id == null ? [...hubs, entry] : hubs.map(item => item.id === hub.id ? entry : item) };
+}
+
+module.exports = { normalizeBoundary, precinctView, precinctUpdate };
