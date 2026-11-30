@@ -18,6 +18,7 @@ services:
       - no-new-privileges:true
     cap_drop: [ALL]
     environment:
+      AUTHELIA_NOTIFIER_SMTP_PASSWORD_FILE: /config/smtp-password
       AUTHELIA_SESSION_SECRET_FILE: /config/session-secret
       AUTHELIA_STORAGE_ENCRYPTION_KEY_FILE: /config/storage-key
       AUTHELIA_IDENTITY_VALIDATION_RESET_PASSWORD_JWT_SECRET_FILE: /config/reset-secret

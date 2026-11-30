@@ -10,6 +10,8 @@ authentication_backend:
   file:
     path: /config/users.yaml
     watch: true
+    search:
+      email: true
 password_policy:
   standard:
     enabled: true
