@@ -3,3 +3,6 @@ topic write bike
 
 user fleet-pilot-observer
 topic read bike
+
+user ridelink-fleet-ingest
+topic read bike

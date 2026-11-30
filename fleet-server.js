@@ -1,6 +1,7 @@
 'use strict';
 const http=require('http'),fs=require('fs'),path=require('path'),mqtt=require('mqtt');
 const { fixtureId, parseReport } = require('./fitcoo');
+const { startFleetLink } = require('./fleet-link');
 const config=JSON.parse(fs.readFileSync(process.env.EBIKE_BROKER_CONFIG,'utf8'));
 const file=process.env.EBIKE_STATE_PATH;if(!file)throw Error('EBIKE_STATE_PATH required');
 let state={bikes:{},settings:{apn:'',provider:''},messages:0,lastMessage:null};
@@ -8,6 +9,7 @@ if(fs.existsSync(file))state=JSON.parse(fs.readFileSync(file,'utf8'));
 function save(){const tmp=file+'.tmp';fs.writeFileSync(tmp,JSON.stringify(state),{mode:0o600});fs.renameSync(tmp,file)}
 const client=mqtt.connect(process.env.EBIKE_MQTT_URL||'mqtt://127.0.0.1:3184',{username:config.username,password:config.password,clientId:'ebike-dashboard-service'});
 client.on('connect',()=>client.subscribe(['test/ebike/+/telemetry', 'bike'],{qos:1}));
+const link = startFleetLink(state, save);
 client.on('error',e=>console.error('MQTT connection:',e.message));
 client.on('message',(topic,payload)=>{
  try {
@@ -29,6 +31,10 @@ client.on('message',(topic,payload)=>{
 const server=http.createServer((req,res)=>{
  res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');
  if(req.method==='GET'&&req.url==='/api/fleet'){res.writeHead(200,{'Content-Type':'application/json'});return res.end(JSON.stringify({bikes:Object.values(state.bikes),settings:state.settings,messages:state.messages,lastMessage:state.lastMessage,connected:client.connected,simulated:true}));}
+ if (req.method === 'GET' && req.url === '/api/pilot-units' && link) {
+  res.writeHead(200, { 'Content-Type': 'application/json' });
+  return res.end(JSON.stringify({ connected: link.connected, bikes: Object.values(state.pilotBikes) }));
+ }
  if(req.method==='GET'&&req.url==='/api/settings'){
   res.writeHead(200,{'Content-Type':'application/json'});
   return res.end(JSON.stringify(state.settings));
@@ -57,4 +63,4 @@ if (socketPath) {
  edgeServer.listen(socketPath, () => fs.chmodSync(socketPath, 0o600));
 }
 server.listen(Number(process.env.DASHBOARD_PORT||3185),'127.0.0.1',()=>console.log('Fleet dashboard listening on loopback'));
-function stop(){client.end(true);server.close(()=>process.exit());setTimeout(()=>process.exit(),2000).unref()};process.on('SIGTERM',stop);process.on('SIGINT',stop);
+function stop(){link?.close();client.end(true);server.close(()=>process.exit());setTimeout(()=>process.exit(),2000).unref()};process.on('SIGTERM',stop);process.on('SIGINT',stop);

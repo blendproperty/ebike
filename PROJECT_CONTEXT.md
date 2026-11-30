@@ -209,3 +209,10 @@
 - Testing and live verification: The dedicated plain-MQTT bench broker authenticated client `MV0006` on port 1883 at 11:30:19 SAST with the temporary publish-only account. A read-only observer received a real Fitcoo heartbeat (report 27) on `bike` at 11:31:32 SAST from `MV0006`, reporting battery 100 percent. This verifies the supplier factory unit-to-broker path during the temporary test.
 - Implementation and deployment: No application or server configuration change for this check. The 1883 teardown timer remained scheduled for approximately 13:25 SAST. Commit and push: this evidence only on GitHub `main`. Merge: none.
 - Open: Sustained connectivity, encrypted factory and production transport, South African Vodacom SIM/APN validation, dashboard ingestion, and staff UAT remain unverified.
+
+## 2026-11-30 — Private RideLink fleet-status integration
+
+- Implementation. Added a dedicated TLS MQTT subscriber for registered pilot units and a loopback-only HTTPS status service with a server credential and per-unit lookup. The read-only MQTT credential is distinct from supplier and simulator credentials. Pilot records remain separate from the existing simulated dashboard records. The existing authenticated staff edge can read pilot telemetry at `/api/pilot-units`.
+- Testing. Local dashboard HTTP/MQTT regression and production static build passed. VPS promotion and end-to-end verification are pending.
+- Commit and push, merge, deployment and live production verification. Pending until the release and acceptance evidence below.
+- Open. Physical encrypted GPS, Divan’s local SIM/APN confirmation, hardware UAT, staff dashboard map changes, release operating approval and approved real rider assignments remain open.

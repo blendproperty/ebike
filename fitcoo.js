@@ -20,7 +20,7 @@ function degrees(value, axis) {
   return Number((direction * (whole + minutes / 60)).toFixed(6));
 }
 
-function parseReport(payload, previous = {}) {
+function parseReport(payload, previous = {}, unit = { id: fixtureId, name: 'Fitcoo protocol test', simulated: true }) {
   if (payload.length > 4096) return null;
   let report;
   try {
@@ -28,16 +28,16 @@ function parseReport(payload, previous = {}) {
   } catch {
     return null;
   }
-  if (report?.i !== fixtureId) return null;
+  if (report?.i !== unit.id) return null;
 
   const bike = {
     battery: null,
     status: 'Awaiting heartbeat',
     location: 'Awaiting GPS',
     ...previous,
-    id: fixtureId,
-    name: 'Fitcoo protocol test',
-    simulated: true,
+    id: unit.id,
+    name: unit.name,
+    simulated: unit.simulated,
     protocol: 'fitcoo',
   };
 
@@ -49,7 +49,7 @@ function parseReport(payload, previous = {}) {
     bike.power = report.c === 0 ? 'on' : 'off';
     bike.status = battery <= 30 ? 'Needs charging' : report.c === 0 ? 'Powered on' : 'Powered off';
   } else if (report.a === 19) {
-    if (typeof report.g !== 'string' || report.g.length > 96 || !Number.isSafeInteger(report.t) || report.t <= 0) return null;
+    if (typeof report.g !== 'string' || report.g.length > 96 || !Number.isSafeInteger(report.t) || report.t <= 0 || report.t > Math.floor(Date.now() / 1000) + 300) return null;
     if (bike.gps && report.t < bike.gps.reportedAt) return null;
     const [lat, lon, businessType, locationType, ...extra] = report.g.split(',').map(part => part.trim());
     if (!lat || !lon || !['0', '1'].includes(businessType) || (locationType !== undefined && !['0', '1'].includes(locationType)) || extra.length) return null;
@@ -57,7 +57,7 @@ function parseReport(payload, previous = {}) {
     const longitude = degrees(lon, 'longitude');
     bike.gps = { raw: report.g, reportedAt: report.t, latitude, longitude, locationType: locationType ?? null };
     bike.location = latitude === null || longitude === null
-      ? 'GPS received · coordinate format unconfirmed'
+      ? 'GPS received Â· coordinate format unconfirmed'
       : `${latitude}, ${longitude}`;
   } else {
     return null;
