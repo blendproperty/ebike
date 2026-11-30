@@ -213,6 +213,8 @@
 ## 2026-11-30 — Private RideLink fleet-status integration
 
 - Implementation. Added a dedicated TLS MQTT subscriber for registered pilot units and a loopback-only HTTPS status service with a server credential and per-unit lookup. The read-only MQTT credential is distinct from supplier and simulator credentials. Pilot records remain separate from the existing simulated dashboard records. The existing authenticated staff edge can read pilot telemetry at `/api/pilot-units`.
-- Testing. Local dashboard HTTP/MQTT regression and production static build passed. VPS promotion and end-to-end verification are pending.
-- Commit and push, merge, deployment and live production verification. Pending until the release and acceptance evidence below.
+- Testing. Local dashboard HTTP/MQTT regression and production static build passed.
+- Commit and push. Application commit 0c37bd6 was fast-forward pushed to GitHub main. Merge. No PR merge was used.
+- Deployment and configuration. Fast-forwarded the shared VPS fleet checkout to 0c37bd6 and restarted/saved the existing PM2 fleet process. Enabled a distinct read-only MQTT identity on the dedicated broker and reloaded it. Registered MV0006 for the pilot. The private HTTPS service listens on the shared VPS loopback and is reached from a restricted SSH forward on the dedicated VPS's RideLink Docker bridge.
+- Live pilot verification. MQTT TLS subscription active and a labelled synthetic battery/GPS pair travelled from the dedicated broker via the fleet backend to the assigned rider’s RideLink status endpoint. The unregistered unit was ignored. The staff endpoint and private fleet service rejected anonymous access, and TCP 3186 was inaccessible from the workstation. Removed the temporary MQTT publisher and unit and verified the subscription again. Physical GPS, local SIM/APN, the staff dashboard map, real rider assignment and operational acceptance remain open.
 - Open. Physical encrypted GPS, Divan’s local SIM/APN confirmation, hardware UAT, staff dashboard map changes, release operating approval and approved real rider assignments remain open.
