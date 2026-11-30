@@ -33,7 +33,7 @@ function equal(a,b){const x=Buffer.from(a),y=Buffer.from(b);return x.length===y.
   done(null, allowed ? sub : null);
  };
  const server=net.createServer(broker.handle);
- server.listen(Number(process.env.EBIKE_BROKER_PORT || 1884),'127.0.0.1',()=>console.log('Authenticated test MQTT broker listening on loopback'));
+ server.listen(Number(process.env.EBIKE_BROKER_PORT || 1884),process.env.EBIKE_BROKER_HOST || '127.0.0.1',()=>console.log('Authenticated test MQTT broker listening'));
  function shutdown(){server.close();broker.close(()=>process.exit());setTimeout(()=>process.exit(),2000).unref();}
  process.on('SIGTERM',shutdown);process.on('SIGINT',shutdown);
 })().catch(err=>{console.error(err.message);process.exit(1)});

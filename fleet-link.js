@@ -50,7 +50,7 @@ function startFleetLink(state, save) {
       simulated: bike.simulated,
     }));
   });
-  server.listen(config.port || 3186, '127.0.0.1');
+  server.listen(config.port || 3186, process.env.EBIKE_FLEET_LINK_HOST || '127.0.0.1');
 
   const client = mqtt.connect(config.brokerUrl, {
     username: config.brokerUsername,

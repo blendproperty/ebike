@@ -1,0 +1,71 @@
+name: ebike-dedicated
+services:
+  fleet:
+    build:
+      context: ../..
+      dockerfile: deploy/dedicated/Dockerfile
+    image: ebike-fleet:dedicated
+    restart: unless-stopped
+    extra_hosts:
+      - srv2205848.hstgr.cloud:host-gateway
+    user: "1000:1000"
+    environment:
+      EBIKE_BROKER_CONFIG: /run/config/broker.json
+      EBIKE_DASHBOARD_ORIGIN: https://fleet.srv2205848.hstgr.cloud
+      EBIKE_DASHBOARD_SOCKET: /run/edge/dashboard.sock
+      EBIKE_FLEET_LINK_CONFIG: /run/config/fleet-link/config.json
+      EBIKE_FLEET_LINK_HOST: 0.0.0.0
+      EBIKE_MQTT_URL: mqtt://simulator:3184
+      EBIKE_STATE_PATH: /var/lib/ebike/fleet-state.json
+    volumes:
+      - /var/lib/ebike-dedicated/config:/run/config:ro
+      - /var/lib/ebike-dedicated/edge:/run/edge
+      - /var/lib/ebike-dedicated/state:/var/lib/ebike
+    networks:
+      simulator: {}
+      egress: {}
+      fleet-status:
+        aliases: [fleet-status.internal]
+  simulator:
+    image: ebike-fleet:dedicated
+    command: ["node", "deploy/broker.js"]
+    restart: unless-stopped
+    user: "1000:1000"
+    environment:
+      EBIKE_BROKER_CONFIG: /run/config/broker.json
+      EBIKE_BROKER_HOST: 0.0.0.0
+      EBIKE_BROKER_PORT: 3184
+    volumes:
+      - /var/lib/ebike-dedicated/config/broker.json:/run/config/broker.json:ro
+    networks: [simulator]
+  edge:
+    build:
+      context: ../..
+      dockerfile: deploy/https/Dockerfile
+    image: ebike-fleet-web:dedicated
+    restart: unless-stopped
+    user: "1000:1000"
+    entrypoint: ["nginx", "-g", "daemon off;"]
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    volumes:
+      - /var/lib/ebike-dedicated/edge:/run/ebike:ro
+    networks: [ridelink-web]
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=ridelink_web
+      - traefik.http.routers.ebike-fleet.rule=Host(`fleet.srv2205848.hstgr.cloud`)
+      - traefik.http.routers.ebike-fleet.entrypoints=websecure
+      - traefik.http.routers.ebike-fleet.tls.certresolver=le
+      - traefik.http.services.ebike-fleet.loadbalancer.server.port=8080
+networks:
+  simulator:
+    internal: true
+  egress: {}
+  fleet-status:
+    external: true
+    name: ebike_fleet_status
+  ridelink-web:
+    external: true
+    name: ridelink_web
