@@ -268,3 +268,12 @@
 - Merge. No pull request merge.
 - Deployment and configuration. Updated only the dedicated fleet notifier configuration and restarted the Authelia sidecar. Existing staff credentials and authentication policy stayed in place. Users must sign in again after the restart.
 - Live production verification. Welcome and sign-in still respond, and the anonymous fleet API still returns 401. The owner must retry the enrollment email and confirm the QR code, authenticator registration and signed-in dashboard access. Other acceptance, backup, device and operating gates remain open.
+
+## 2026-11-30 — First fleet staff authenticator provisioned
+
+- Implementation. Repeated self-service identity-code requests created live challenges, but Outlook and Junk checks showed no enrollment email and the sender mailbox showed no bounce. At the owner's request, used Authelia's administrator command to provision the first staff account's six-digit authenticator. Checked that no authenticator existed before creating it.
+- Testing. Authelia returned an intact QR image over the administrative connection and the server recorded one authenticator for the intended account. Delivered the QR through a private local desktop file and verified that the temporary VPS copy was removed. No credential or QR image was committed.
+- Commit and push. Production provisioning is stored in the fleet authentication database. The evidence record is a documentation-only fast-forward to GitHub main.
+- Merge. No pull request merge.
+- Deployment and configuration. Only the first staff account's 2FA enrollment state changed. The deployed authentication policy and SMTP configuration remain in effect.
+- Live production verification. The Authelia sidecar was healthy, sign-in returned 200, and unauthenticated fleet API access returned 401. The owner's phone scan and successful 2FA sign-in were pending at the first check. Self-service enrollment mail delivery and the existing staff acceptance, recovery, hardware and operating gates remain open.
