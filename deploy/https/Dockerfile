@@ -5,6 +5,8 @@ RUN npm ci
 COPY next.config.js ./
 COPY app ./app
 ENV NEXT_TELEMETRY_DISABLED=1
+ARG STAFF_ACCESS=0
+ENV NEXT_PUBLIC_STAFF_ACCESS=$STAFF_ACCESS
 RUN npm run build
 
 FROM nginx:stable-alpine

@@ -47,7 +47,10 @@ export default function Settings() {
 
   return (
     <main className="settings-shell">
-      <a href="/">Fleet overview</a>
+      <nav className="actions" aria-label="Fleet navigation">
+        <a href="/">Fleet overview</a>
+        {process.env.NEXT_PUBLIC_STAFF_ACCESS === "1" && <a href="/auth/logout" className="settings-link">Sign out</a>}
+      </nav>
       <h1>Settings</h1>
       <section className="card">
         <h2>SIM and mobile network</h2>

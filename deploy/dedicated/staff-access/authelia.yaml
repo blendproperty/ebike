@@ -1,0 +1,38 @@
+theme: dark
+server:
+  address: tcp://0.0.0.0:9091/auth
+  asset_path: /etc/authelia/branding
+log:
+  level: info
+totp:
+  issuer: eBike Fleet
+authentication_backend:
+  file:
+    path: /config/users.yaml
+    watch: true
+password_policy:
+  standard:
+    enabled: true
+    min_length: 14
+access_control:
+  default_policy: deny
+  rules:
+    - domain: fleet.srv2205848.hstgr.cloud
+      subject: group:fleet-staff
+      policy: two_factor
+session:
+  name: fleet_staff_session
+  inactivity: 30m
+  expiration: 8h
+  remember_me: -1
+  cookies:
+    - domain: fleet.srv2205848.hstgr.cloud
+      authelia_url: https://fleet.srv2205848.hstgr.cloud/auth
+      default_redirection_url: https://fleet.srv2205848.hstgr.cloud/
+regulation:
+  max_retries: 5
+  find_time: 5m
+  ban_time: 15m
+storage:
+  local:
+    path: /config/db.sqlite3

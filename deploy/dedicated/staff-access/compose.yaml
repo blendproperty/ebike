@@ -1,0 +1,34 @@
+services:
+  edge:
+    image: ebike-fleet-web:staff-access
+    build:
+      args:
+        STAFF_ACCESS: "1"
+    volumes:
+      - ./staff-access/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./staff-access/welcome:/usr/share/nginx/welcome:ro
+    networks:
+      staff-access: {}
+  staff-auth:
+    image: ghcr.io/authelia/authelia:4.39.28
+    command: ["authelia", "--config", "/etc/authelia/base.yaml", "--config", "/config/notifier.yaml"]
+    user: "1000:1000"
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    environment:
+      AUTHELIA_SESSION_SECRET_FILE: /config/session-secret
+      AUTHELIA_STORAGE_ENCRYPTION_KEY_FILE: /config/storage-key
+      AUTHELIA_IDENTITY_VALIDATION_RESET_PASSWORD_JWT_SECRET_FILE: /config/reset-secret
+    volumes:
+      - ./staff-access/authelia.yaml:/etc/authelia/base.yaml:ro
+      - ./staff-access/branding:/etc/authelia/branding:ro
+      - ${EBIKE_STAFF_AUTH_DIR:-/var/lib/ebike-dedicated/staff-auth}:/config
+    networks:
+      staff-access: {}
+      staff-notifications: {}
+networks:
+  staff-access:
+    internal: true
+  staff-notifications: {}

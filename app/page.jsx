@@ -42,6 +42,7 @@ export default function Dashboard() {
           <a className="nav" href="#bikes">Bikes</a>
           <a className="nav" href="#map">Map</a>
           <a className="nav" href="/settings">Settings</a>
+          {process.env.NEXT_PUBLIC_STAFF_ACCESS === "1" && <a className="nav" href="/auth/logout">Sign out</a>}
         </nav>
       </aside>
       <main>

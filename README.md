@@ -14,6 +14,9 @@ Use `deploy/dedicated/compose.yaml` on srv2205848 from the `/opt/ebike-fleet` ch
 Keep the broker credentials and fleet link configuration in `/var/lib/ebike-dedicated/config`, the staff password hash in `/var/lib/ebike-dedicated/edge/staff.htpasswd`, and the persistent fleet data in `/var/lib/ebike-dedicated/state`. Keep these private directories and files readable by UID 1000 only. The fleet link expects its certificate and private key under `/run/config/fleet-link` inside the container. RideLink pins that certificate through its fleet Compose overlay. Back up fleet state and provisioning material securely before replacing or rebuilding the host.
 
 Validate with `docker compose -f deploy/dedicated/compose.yaml config -q`, then use Compose to build `fleet` and `edge` and start the stack. Verify authenticated dashboard and Settings access, both MQTT subscriptions, RideLink database health and the private fleet connection. The shared VPS instructions below describe the former deployment.
+
+For the current dashboard password and the optional two-factor rollout, see [Fleet staff access](deploy/dedicated/staff-access/README.md).
+
 ## VPS scaffold (not deployed)
 
 Docker Compose defines an authenticated Mosquitto broker and an independent demo dashboard. Both host ports bind to the VPS loopback interface only: broker 1884, dashboard 3000. The dashboard runs its own simulated local broker; it is not connected to the separate Mosquitto service. No device access or remote lock commands are configured.
