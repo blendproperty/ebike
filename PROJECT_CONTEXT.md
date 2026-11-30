@@ -277,3 +277,4 @@
 - Merge. No pull request merge.
 - Deployment and configuration. Only the first staff account's 2FA enrollment state changed. The deployed authentication policy and SMTP configuration remain in effect.
 - Live production verification. The Authelia sidecar was healthy, sign-in returned 200, and unauthenticated fleet API access returned 401. The owner's phone scan and successful 2FA sign-in were pending at the first check. Self-service enrollment mail delivery and the existing staff acceptance, recovery, hardware and operating gates remain open.
+- Follow-up live verification. The owner confirmed the sign-in issue was resolved. The production authentication database recorded a successful authenticator verification at 13:50:21 SAST. Settings workflow acceptance and self-service enrollment email delivery remain open.
