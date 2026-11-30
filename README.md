@@ -4,6 +4,16 @@ Local demonstration only. Requires Node.js. Run `npm install`, then `npm start`,
 
 The MQTT 3.1.1 test broker listens on 127.0.0.1:1883 only. A simulated client publishes four sample bikes to demo/bikes/<id>/telemetry every 15 seconds; the dashboard displays sample data and an MQTT message counter. This is not Alan's protocol and no real bike is connected. Dashboard navigation and map are illustrative; no lock commands are implemented. Broker has no authentication or TLS and must not be exposed to a network. Real hardware, SIM/APN, supplier protocol, hosting, access control, durability, and production security require further work and testing.
 
+
+## Dedicated VPS deployment
+
+The staff dashboard is at https://fleet.srv2205848.hstgr.cloud/. RideLink remains at https://ride.midpointhub.com/. The supplier MQTT endpoint is srv2205848.hstgr.cloud over TLS on port 8883.
+
+Use `deploy/dedicated/compose.yaml` on srv2205848 from the `/opt/ebike-fleet` checkout. Create the external internal network once with `docker network create --internal ebike_fleet_status`. The existing Traefik instance serves the staff dashboard via `ridelink_web`. RideLink joins `ebike_fleet_status` through its fleet overlay.
+
+Keep the broker credentials and fleet link configuration in `/var/lib/ebike-dedicated/config`, the staff password hash in `/var/lib/ebike-dedicated/edge/staff.htpasswd`, and the persistent fleet data in `/var/lib/ebike-dedicated/state`. Keep these private directories and files readable by UID 1000 only. The fleet link expects its certificate and private key under `/run/config/fleet-link` inside the container. RideLink pins that certificate through its fleet Compose overlay. Back up fleet state and provisioning material securely before replacing or rebuilding the host.
+
+Validate with `docker compose -f deploy/dedicated/compose.yaml config -q`, then use Compose to build `fleet` and `edge` and start the stack. Verify authenticated dashboard and Settings access, both MQTT subscriptions, RideLink database health and the private fleet connection. The shared VPS instructions below describe the former deployment.
 ## VPS scaffold (not deployed)
 
 Docker Compose defines an authenticated Mosquitto broker and an independent demo dashboard. Both host ports bind to the VPS loopback interface only: broker 1884, dashboard 3000. The dashboard runs its own simulated local broker; it is not connected to the separate Mosquitto service. No device access or remote lock commands are configured.
@@ -26,7 +36,7 @@ Open the fleet overview and select **Settings**, or go directly to `/settings`. 
 
 For browser access without an SSH tunnel, the VPS administrator can route an approved company hostname through the existing HTTPS edge to `127.0.0.1:3185` (or the equivalent host address if the edge runs in a container). Put staff authentication in front of every route, including `/api/*`. Set `EBIKE_DASHBOARD_ORIGIN` on the dashboard service to the exact HTTPS origin, such as `https://ebikes.example.com`, and restart the service with the updated environment. Verify that an unauthenticated external request is rejected and that a signed-in user can load and save Settings. MQTT routing and device onboarding are separate.
 
-### HTTPS on the existing VPS
+### Former HTTPS deployment on the shared VPS
 
 The hostname `ebike.srv938083.hstgr.cloud` resolves to the VPS. The deployment uses the existing Traefik HTTPS entrypoint and certificate resolver. A dedicated Nginx container requires a staff login on every page and API request and reaches the existing dashboard over a Unix socket. The database file and MQTT broker remain with the existing service.
 
@@ -44,7 +54,7 @@ The VPS test broker accepts simulated Fitcoo reports on the supplier's `bike` to
 
 The adapter accepts heartbeat (27), GPS (19) and vehicle parameter (16) reports for the fixture. The dashboard displays it as simulated. GPS reports without an explicit direction are retained as raw reports and shown as unconfirmed. The broker remains on loopback. Confirm the shipping firmware, MQTT transport security, per-device provisioning, GPS encoding and Vodacom APN before testing a physical scooter. Device commands and firmware changes are outside this stage.
 
-### Supplier MQTT pilot
+### Former supplier MQTT pilot on the shared VPS
 
 The isolated Mosquitto pilot uses MQTT 3.1.1 over TLS on `mqtt-ebike.srv938083.hstgr.cloud:443`. The device must use the hostname and send it as TLS SNI. Use `fitcoo-pilot` to publish to `bike`. A separate observer can read `bike` for bench verification. The existing dashboard and its simulator use their own broker.
 
