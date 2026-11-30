@@ -2,6 +2,7 @@
 const http=require('http'),fs=require('fs'),path=require('path'),mqtt=require('mqtt');
 const { fixtureId, parseReport } = require('./fitcoo');
 const { startFleetLink } = require('./fleet-link');
+const { normalizeBoundary } = require('./precinct');
 const config=JSON.parse(fs.readFileSync(process.env.EBIKE_BROKER_CONFIG,'utf8'));
 const file=process.env.EBIKE_STATE_PATH;if(!file)throw Error('EBIKE_STATE_PATH required');
 let state={bikes:{},settings:{apn:'',provider:''},messages:0,lastMessage:null};
@@ -34,6 +35,50 @@ const server=http.createServer((req,res)=>{
  if (req.method === 'GET' && req.url === '/api/pilot-units' && link) {
   res.writeHead(200, { 'Content-Type': 'application/json' });
   return res.end(JSON.stringify({ connected: link.connected, bikes: Object.values(state.pilotBikes) }));
+ }
+ if (req.url === '/api/precinct') {
+  const reply = (code, data) => {
+   res.writeHead(code, { 'Content-Type': 'application/json' });
+   res.end(JSON.stringify(data));
+  };
+  if (req.method === 'GET') return reply(200, { boundary: state.precinctBoundary ?? null });
+  if (req.method !== 'POST') return reply(405, { error: 'Method not allowed.' });
+  if (!req.headers.origin || req.headers.origin !== process.env.EBIKE_DASHBOARD_ORIGIN) {
+   return reply(403, { error: 'Origin not allowed.' });
+  }
+  if (req.headers['content-type'] !== 'application/json') return reply(415, { error: 'Expected JSON.' });
+
+  let body = '';
+  let tooLarge = false;
+  req.setEncoding('utf8');
+  req.on('data', chunk => {
+   if (tooLarge) return;
+   body += chunk;
+   if (body.length > 4096) {
+    tooLarge = true;
+    body = '';
+   }
+  });
+  req.on('end', () => {
+   if (tooLarge) return reply(413, { error: 'Boundary is too large.' });
+   let boundary;
+   try {
+    boundary = normalizeBoundary(JSON.parse(body)?.boundary);
+   } catch (error) {
+    return reply(400, { error: error instanceof SyntaxError ? 'Invalid JSON.' : error.message });
+   }
+   const prior = state.precinctBoundary;
+   state.precinctBoundary = boundary;
+   try {
+    save();
+   } catch (error) {
+    state.precinctBoundary = prior;
+    console.error('Failed to persist the precinct boundary:', error.message);
+    return reply(500, { error: 'Could not save the boundary. Try again.' });
+   }
+   return reply(200, { boundary });
+  });
+  return;
  }
  if(req.method==='GET'&&req.url==='/api/settings'){
   res.writeHead(200,{'Content-Type':'application/json'});

@@ -33,6 +33,9 @@ function startFleetLink(state, save) {
       res.writeHead(401);
       return res.end('{}');
     }
+    if (req.method === "GET" && req.url === "/precinct") {
+      return res.end(JSON.stringify({ boundary: state.precinctBoundary ?? null }));
+    }
     const match = /^\/units\/([A-Za-z0-9_-]{1,32})$/.exec(req.url);
     const bike = req.method === 'GET' && match && units.has(match[1]) && pilotBikes[match[1]];
     if (!bike) {

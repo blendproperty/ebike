@@ -3,3 +3,13 @@
 .actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.settings-link{background:#193f30;color:white;padding:9px 16px;border-radius:8px;text-decoration:none;font-weight:650}
 a{color:inherit} .nav{display:block;text-decoration:none} .settings-shell{max-width:800px;margin:0 auto;padding:28px 20px}.settings-shell label{display:block;margin:16px 0;font-weight:650}.settings-shell input{display:block;width:100%;max-width:420px;margin-top:6px;border:1px solid #78897f;border-radius:7px;padding:10px;font:inherit}.settings-shell button{border:0;cursor:pointer}.settings-shell button:disabled{opacity:.6}.settings-shell fieldset{border:0;padding:0;margin:0}.settings-shell output{margin-left:12px}.settings-shell .card{margin-top:20px}
 a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #34734d;outline-offset:3px}
+.precinct-header { gap: 12px; flex-wrap: wrap; }
+.precinct-header .subtitle { margin-top: 4px; font-size: 13px; }
+.precinct-satellite { color: #215540; font-size: 13px; }
+.precinct-map { height: clamp(320px, 47vh, 530px); background: #e9f1e9; isolation: isolate; border-radius: 10px; }
+.precinct-actions { margin-top: 12px; }
+.precinct-actions button { min-height: 44px; padding: 8px 12px; border: 1px solid #c6d4cb; border-radius: 8px; cursor: pointer; }
+.precinct-actions button:disabled { opacity: .55; cursor: default; }
+.precinct-note { color: #405d50; font-size: 13px; margin: 9px 0 0; }
+.grid { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+@media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); } }

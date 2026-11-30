@@ -1,7 +1,8 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { useEffect, useState } from 'react';
-import FleetMap from './fleet-map';
+const FleetMap = dynamic(() => import('./fleet-map'), { ssr: false });
 
 const metrics = [
   ['Total bikes', 'In this test fleet'],
