@@ -1,0 +1,20 @@
+name: ebike-operations-demo
+services:
+  demo:
+    build:
+      context: ../../..
+      dockerfile: deploy/dedicated/operations-demo/Dockerfile
+    image: ebike-operations-demo:staff
+    restart: unless-stopped
+    user: "1000:1000"
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    environment:
+      OPERATIONS_DEMO_ORIGIN: https://fleet.srv2205848.hstgr.cloud
+      OPERATIONS_DEMO_SOCKET: /run/edge/operations-demo.sock
+      OPERATIONS_DEMO_STATE: /demo-state
+    volumes:
+      - /var/lib/ebike-dedicated/edge:/run/edge
+      - /var/lib/ebike-dedicated/operations-demo:/demo-state

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en-ZA">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Fleet Operations demo ? RideLink</title>
+    <link rel="stylesheet" href="/demo/leaflet.css" />
+    <link rel="stylesheet" href="/demo/style.css" />
+    <script defer src="/demo/leaflet.js"></script>
+    <script defer src="/demo/app.js"></script>
+  </head>
+  <body>
+    <header class="header">
+      <div>
+        <a href="/" class="brand">Fleet Operations</a
+        ><span class="badge">Demo</span>
+      </div>
+      <a class="back" href="/">Back to fleet dashboard</a>
+    </header>
+    <div class="layout">
+      <aside><nav id="nav" aria-label="Operations sections"></nav></aside>
+      <main>
+        <section class="banner">
+          <strong>Private demo workspace</strong>
+          <p>
+            Bikes, rider records, payments and message delivery are simulated.
+          </p>
+        </section>
+        <div class="heading">
+          <div>
+            <h1 id="title">Operations overview</h1>
+            <p id="subtitle"></p>
+          </div>
+          <label class="role">Preview role<select id="actor"></select></label>
+        </div>
+        <div class="toolbar">
+          <label class="search"
+            >Search this section<input
+              id="filter"
+              placeholder="Name, ID or status"
+          /></label>
+          <div id="tools" class="actions"></div>
+        </div>
+        <p id="notice" role="status" aria-live="polite"></p>
+        <div id="content"><p>Loading workspace...</p></div>
+      </main>
+    </div>
+    <dialog id="editor">
+      <form id="edit-form">
+        <div class="dialog-head">
+          <h2 id="edit-title"></h2>
+          <button type="button" class="quiet" id="close">Close</button>
+        </div>
+        <div id="fields"></div>
+        <p id="form-error" role="alert"></p>
+        <div class="actions">
+          <button type="submit" class="primary">Save</button
+          ><button type="button" id="cancel">Cancel</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>

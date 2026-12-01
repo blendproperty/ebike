@@ -6,6 +6,7 @@ services:
         STAFF_ACCESS: "1"
     volumes:
       - ./staff-access/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./operations-demo/nginx-location.conf:/etc/nginx/operations-demo.conf:ro
       - ./staff-access/welcome:/usr/share/nginx/welcome:ro
     networks:
       staff-access: {}
