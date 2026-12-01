@@ -305,3 +305,13 @@
 - Merge. Fast-forward promotion from `d95a365`. No pull request merge.
 - Deployment and configuration. Replaced the fleet API and staff edge using the dedicated and staff access configuration at `/opt/ebike-fleet-releases/f6b0f3ae3b46`. Retained previous images and a protected state snapshot. Saved the requested Midpoint Hub pin using the exact coordinates in the owner's Google Maps link.
 - Live production verification. Read back the Midpoint Hub pin from the fleet API and the RideLink container over private TLS. Verified that the existing precinct points were unchanged, five records remained readable, both MQTT subscriptions connected, and anonymous map-data access returned 401. Signed-in pin editing and rider readback on a physical handset remain open. Existing enrollment mail, telemetry, SIM/APN, recovery and operating gates remain open.
+
+## 2026-12-01 — Spec Kit for Codex
+
+- Implementation. Confirmed that the eBikes checkout and GitHub main had no Spec Kit setup. Initialized GitHub Spec Kit v1.4.5 on a separate worktree based on main at `9173085`, with Codex as the default integration and PowerShell as the script variant. Reviewed the nine generated Codex skills, both manifests, five templates, scripts, starter constitution and bundled workflow. Added scoped Git attributes to preserve the byte-level hashes of managed files on Windows checkouts.
+- Testing. `specify check` found Codex CLI. `specify integration status` showed Codex as the default and zero modified, missing or invalid managed files. A fresh export of the staged tree with `core.autocrlf=true` passed the same checks and matched all 22 manifest hashes. Parsed the generated JSON and PowerShell, resolved all five templates and checked prerequisite path resolution with a temporary feature path. Spec Kit listed the bundled workflow and its review steps. The local Codex app server discovered all nine repository skills and reported them enabled. Git's staged whitespace check passed.
+- Commit and push. The setup and this record are in the same Git commit on review branch `codex/ebike-spec-kit-20261201` in `blendproperty/ebike`. The branch tip identifies the setup commit.
+- Merge. Pending review and merge into `main`.
+- Deployment and configuration. Repository-local development tooling configured in the setup worktree. No production deployment or service configuration change was required.
+- Live production verification. Outside the scope of this tooling setup. Existing production and UAT gates remain as recorded above.
+- Outstanding. The generated constitution is a starter template. Project principles and the first end-to-end feature workflow have yet to be exercised.

@@ -1,0 +1,5 @@
+# Spec Kit compares managed files by byte-level SHA-256.
+/.agents/skills/speckit-*/SKILL.md text eol=lf
+/.specify/.gitignore text eol=lf
+/.specify/scripts/powershell/** text eol=lf
+/.specify/templates/*.md text eol=lf
