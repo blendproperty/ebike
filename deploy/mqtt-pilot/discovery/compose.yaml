@@ -1,0 +1,18 @@
+services:
+  observer:
+    image: ${FLEET_IMAGE:?Use the installed fleet image ID}
+    pull_policy: never
+    entrypoint: ["node", "/app/deploy/mqtt-pilot/discovery/collect.js"]
+    network_mode: host
+    user: "1000:1000"
+    read_only: true
+    restart: unless-stopped
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 128m
+    pids_limit: 48
+    volumes:
+      - ./collect.js:/app/deploy/mqtt-pilot/discovery/collect.js:ro
+      - ./fitcoo.js:/app/fitcoo.js:ro
+      - /etc/ebike-mqtt-1883/discovery-password:/observer:ro
+      - /var/lib/fitcoo-discovery:/state
