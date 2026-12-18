@@ -379,3 +379,13 @@
 - Commit and push. Documentation on codex/fitcoo-receipt-check for atomic promotion to main.
 - Merge. Fast-forward only, no separate merge commit.
 - Deployment and configuration. No change. Preserve approved roster, field transport, credential cleanup, physical acceptance, provider, data, training, UAT and operating approval gates.
+
+## 2026-12-18 — Shared login enabled for supervised factory testing
+
+- Implementation. bc339d7 temporarily permits fitcoo-1883 to read and write bike and the 40 exact topics MS001–MS020 and ME001–ME020. This supersedes the separate-login requirement during the window. Static defaults stay restricted. No change to passwords, endpoints, separate tester, observer or TLS service.
+- Testing. Local pinned Mosquitto tests passed with shared and normal ACLs, including 40 simultaneous simulated device routes, both report subscribers, disallowed topics and observer restrictions. Review tests, Bash syntax, systemd unit verification and Git checks passed.
+- Commit and push. Source and evidence on codex/fitcoo-temporary-shared-testing for atomic promotion with main from e258627.
+- Merge. Direct fast-forward, no separate merge commit.
+- Deployment and configuration. Backed up the prior restricted ACL. Invoked restoration successfully against the existing baseline before enabling. Reloaded without restart, verified the mounted ACL hash and 41 exact readwrite entries. Mid-February interpreted as through 15 February 2027 China time. Persistent fitcoo-restore.timer active for 15 February 16:00 UTC (18:00 SAST). Verify actual restoration then or close earlier on confirmed completion. Separate tester revocation remains outstanding.
+- Live verification. Original login received real ME001 report 27 by 11:00:53 UTC and an unrelated MQTT 5 publish was denied with reason 135. No physical commands sent. Alan must confirm desktop receipt, replies and all hardware results. Never publish the prefilled 101 server-change payload.
+- Gates. Any shared password holder can read reports and command these bikes over plaintext during the exception. Supervised factory testing only. Secure transport and credential review before field use, APN, GPS, dashboard, training, approvals, UAT, access cleanup and maintenance warnings remain open.
