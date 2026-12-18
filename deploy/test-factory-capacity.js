@@ -3,6 +3,7 @@
 const mqtt = require('mqtt');
 const assert = require('node:assert/strict');
 const {setTimeout: wait} = require('node:timers/promises');
+const shared = process.env.SHARED_BENCH === '1';
 const port = Number(process.env.LOCAL_MQTT_PORT);
 assert(Number.isInteger(port) && port > 1024 && port <= 65535);
 const clients = [];
@@ -18,7 +19,7 @@ async function main() {
   const ids = ['MS', 'ME'].flatMap(prefix =>
     Array.from({length: 20}, (_, i) => prefix + String(i + 1).padStart(3, '0')));
   const reports = [];
-  for (const username of ['fitcoo-factory-test', 'fitcoo-1883-observer']) {
+  for (const username of [shared ? 'fitcoo-1883' : 'fitcoo-factory-test', 'fitcoo-1883-observer']) {
     const client = await open(username, username);
     const seen = new Set();
     reports.push(seen);

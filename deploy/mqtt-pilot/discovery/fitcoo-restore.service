@@ -1,0 +1,10 @@
+[Unit]
+Description=Restore device-only permissions on the original Fitcoo account
+After=docker.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /opt/fitcoo-discovery/window.sh restore
+Restart=on-failure
+RestartSec=60s

@@ -22,7 +22,19 @@ def render(ids):
             '\nuser fitcoo-factory-test\ntopic read bike\n' + writes)
 
 
+def shared_bench_acl():
+    ids = [f'{prefix}{n:03}' for prefix in ('MS', 'ME') for n in range(1, 21)]
+    device, rest = render(ids).split('\n\n', 1)
+    return device.replace('topic write ', 'topic readwrite ').replace(
+        'topic read ', 'topic readwrite ') + '\n\n' + rest
+
+
 def prepare(acl, rows, requested):
+    if acl == shared_bench_acl():
+        if requested:
+            raise ValueError('Restore device permissions before changing the roster.')
+        return [line.split()[-1] for line in acl.splitlines()
+                if line.startswith('topic write ')], acl
     active = [line[11:] for line in acl.split('\n\n')[0].splitlines() if line.startswith('topic read ')]
     if not all(map(valid, active)) or render(active) != acl:
         raise ValueError('Unexpected ACL structure. Review manually.')

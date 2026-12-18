@@ -1,0 +1,10 @@
+[Unit]
+Description=End shared Fitcoo testing after 15 February (China)
+
+[Timer]
+OnCalendar=2027-02-15 16:00:00 UTC
+Persistent=true
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

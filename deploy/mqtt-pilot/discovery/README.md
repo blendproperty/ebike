@@ -29,3 +29,22 @@ unrelated topics and actual factory replies. Restore backup and reload on failur
 
 From the repository root run node deploy/mqtt-pilot/discovery/test.js and
 python3 -B deploy/mqtt-pilot/discovery/test_review.py for offline checks.
+
+## Temporary shared factory login
+
+The approved exception runs through 15 February 2027 in China. The normal ACL
+in legacy/acl remains the deployment default. The temporary overlay grants
+fitcoo-1883 read and write on bike and the exact 40 vehicle topics. Any holder
+of that password can issue commands or read all reports during the window.
+Do not use this for field operations. Keep units secured for supervised testing.
+
+On the dedicated VPS the review module and window.sh live in /opt/fitcoo-discovery.
+The enabled persistent fitcoo-restore.timer calls fitcoo-restore.service at
+2027-02-15 16:00 UTC to restore the backed-up restricted ACL and reload the broker.
+For early closure start the service manually, verify receipt restrictions and
+disable the timer after successful restoration to avoid overwriting later changes.
+The separate tester account and its eventual revocation are independent.
+Check the timer, ACL and live receipt after any redeploy. The roster stays fixed.
+For offline tests, generate the temporary ACL with review.shared_bench_acl()
+and run the two factory tests with SHARED_BENCH=1 on the disposable listener.
+Repeat with the normal ACL and SHARED_BENCH=0.
