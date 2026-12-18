@@ -23,16 +23,18 @@ async function main() {
   }
   const send = (client, topic) => client.publishAsync(topic, 'local-only', {qos: 1});
   await send(device, 'bike');
-  for (const topic of ['ME001', 'MV0006']) {
+  const roster = ['MS','ME'].flatMap(prefix =>
+    Array.from({length: 20}, (_, i) => prefix + String(i + 1).padStart(3, '0')));
+  for (const topic of roster) {
     await send(tester, topic);
     await assert.rejects(send(device, topic), {code: 135});
     await assert.rejects(send(observer, topic), {code: 135});
   }
-  for (const topic of ['bike', 'OTHER', 'ME001/extra']) {
+  for (const topic of ['bike', 'OTHER', 'MV0006', 'ME001/extra', 'MS000', 'MS021', 'ME000', 'ME021']) {
     await assert.rejects(send(tester, topic), {code: 135});
   }
   await delay(300);
-  assert.deepEqual(received, [['ME001', 'MV0006'], ['bike'], ['bike']]);
+  assert.deepEqual(received, [roster, ['bike'], ['bike']]);
   await Promise.all(clients.map(c => c.endAsync()));
   console.log('PASS factory telemetry, commands, role isolation, unrelated topics and wrong password');
 }

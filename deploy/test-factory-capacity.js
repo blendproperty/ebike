@@ -15,7 +15,8 @@ async function open(username, clientId) {
   return client;
 }
 async function main() {
-  const ids = Array.from({length: 40}, (_, i) => 'bench-' + i);
+  const ids = ['MS', 'ME'].flatMap(prefix =>
+    Array.from({length: 20}, (_, i) => prefix + String(i + 1).padStart(3, '0')));
   const reports = [];
   for (const username of ['fitcoo-factory-test', 'fitcoo-1883-observer']) {
     const client = await open(username, username);
@@ -25,11 +26,19 @@ async function main() {
     await client.subscribeAsync('bike', {qos: 1});
   }
   const devices = await Promise.all(ids.map(id => open('fitcoo-1883', id)));
+  const commands = [];
+  await Promise.all(devices.map(async (device, i) => {
+    device.on('message', (topic, data) => commands.push([ids[i], topic, data.toString()]));
+    await device.subscribeAsync(ids[i], {qos: 1});
+  }));
+  const tester = clients[0];
+  for (const id of ids) await tester.publishAsync(id, id, {qos: 1});
   await Promise.all(devices.map((device, i) => device.publishAsync('bike', ids[i], {qos: 1})));
-  for (let i = 0; i < 50 && reports.some(s => s.size < 40); i++) await wait(50);
+  for (let i = 0; i < 50 && (commands.length < 40 || reports.some(s => s.size < 40)); i++) await wait(50);
+  assert.deepEqual(commands.sort(), ids.map(id => [id, id, id]).sort());
   assert.equal(clients.filter(c => c.connected).length, 42);
   for (const seen of reports) assert.deepEqual(seen, new Set(ids));
-  console.log('PASS 40 MQTT 3.1.1 devices + tester + observer, 40 unique reports each');
+  console.log('PASS 40 MQTT 3.1.1 devices + tester + observer, 40 individual command deliveries and 40 unique reports each');
 }
 main().catch(e => { console.error(e); process.exitCode = 1; })
   .finally(() => clients.forEach(c => c.end(true)));
