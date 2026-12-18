@@ -1,5 +1,12 @@
 user fitcoo-1883
 topic write bike
+topic read MV0006
+topic read ME001
 
 user fitcoo-1883-observer
 topic read bike
+
+user fitcoo-factory-test
+topic read bike
+topic write MV0006
+topic write ME001
