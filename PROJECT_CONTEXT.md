@@ -371,3 +371,11 @@
 - Deployment and configuration. Backed up the prior ACL and reloaded the dedicated RideLink 1883 broker with SIGHUP. No restart, credential, endpoint, TLS listener or firmware changes. Inside-container ACL matched the tested file (SHA256 017faa565bc0ea641085aeee03c0b248e60765297ec73c7c62b6217c7c241c27).
 - Live production verification. Review showed exactly 40 grants. An unrelated tester publish received MQTT 5 denial 135. ME001 heartbeat recorded at 10:32:15 UTC after reload, and the tester received ME001 report 19. No physical commands sent. Other 39 devices and all hardware command replies remain unverified.
 - Gates. Factory must confirm functional results per unit. Plaintext shared credentials are bench-only. Secure field connectivity, APN, GPS accuracy, fleet integration, operating approval, training, UAT, tester revocation and previously recorded maintenance warnings remain open.
+
+## 2026-12-18 — Factory software receive diagnosis
+
+- Implementation. Diagnostic evidence only. The supplied Fitrider IoT MQTT Box screenshot used the device role. The app needs the separate factory tester login and a unique client ID. Clear the prefilled server settings command (101, supplier protocol page 26) before connecting with write access. No commands published.
+- Testing and live verification. Two concurrent MQTT 3.1.1 clients subscribed to bike via loopback on the live factory broker. Both authenticated. Tester received ME001 report 27 at 12:45:16 SAST and report 19 at 12:45:34 SAST. The device-role subscriber received neither and timed out at 85 seconds. The private handoff matches the tester login. Supplier desktop receipt and command replies still require confirmation.
+- Commit and push. Documentation on codex/fitcoo-receipt-check for atomic promotion to main.
+- Merge. Fast-forward only, no separate merge commit.
+- Deployment and configuration. No change. Preserve approved roster, field transport, credential cleanup, physical acceptance, provider, data, training, UAT and operating approval gates.
