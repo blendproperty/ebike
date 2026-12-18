@@ -9,6 +9,6 @@ services:
     security_opt:
       - no-new-privileges:true
     volumes:
-      - ../mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
       - ./acl:/mosquitto/config/acl:ro
       - ${MQTT_LEGACY_SECRETS:?Set MQTT_LEGACY_SECRETS}:/mosquitto/secrets:ro
