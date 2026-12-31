@@ -1,0 +1,10 @@
+[Unit]
+Description=Send eBike availability to independent monitoring
+
+[Timer]
+OnBootSec=65s
+OnUnitInactiveSec=30s
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

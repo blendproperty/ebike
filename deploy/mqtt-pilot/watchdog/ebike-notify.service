@@ -1,0 +1,15 @@
+[Unit]
+Description=Report eBike MQTT guard status to n8n
+After=network-online.target ebike-mqtt-guard.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I -B /usr/local/sbin/ebike-notify.py
+StateDirectory=ebike-notify
+StateDirectoryMode=0700
+ProtectSystem=strict
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+TimeoutStartSec=25
+UMask=0077
