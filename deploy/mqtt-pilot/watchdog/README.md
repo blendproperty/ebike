@@ -51,3 +51,31 @@ certificate and local journal. Do not open new ports or change credentials to
 silence an alert. A host that remains powered off needs provider intervention.
 After the next planned reboot confirm the timer, both policies, fresh broker
 start timestamps, public checks and a real device report.
+
+## n8n email and incident reporting
+
+The separate n8n instance receives a POST every 30 seconds from ebike-notify.
+Keep its unique production webhook URL in /etc/ebike-notify.url (root only,
+mode 0600). Treat it as a secret. Install notify.py as
+/usr/local/sbin/ebike-notify.py, install both ebike-notify units into
+/etc/systemd/system, daemon-reload and enable --now ebike-notify.timer.
+Check the service journal and n8n webhook executions. Never commit the URL,
+provider credentials, phone number or recipient configuration.
+
+In n8n the POST webhook and a one-minute schedule share the same Code node
+(incident.js). Route its output items to a text SMTP node using title and
+detail. Set timezone Africa/Johannesburg. Keep this workflow published even
+when the VPS is unavailable. The heartbeat is a report of local broker checks.
+An isolated inbound firewall fault can pass local checks. Keep external
+monitoring separate. The watchdog remains independent of n8n delivery.
+
+Silence over 105 seconds triggers an incident at the next scheduled check.
+An unresolved incident escalates after five minutes and then every 30 minutes.
+Recovery attempts and a Monday 08:00 SAST summary use email. A healthy status
+after a failure closes the incident. No WhatsApp transport is enabled in this
+revision. Add a dedicated approved utility template and credential before
+routing critical items to WhatsApp. Never repurpose customer templates.
+
+Run node test_incident.cjs and python3 -B test_notify.py. For a real email
+test execute the webhook trigger in manual mode only with deliveryTest true
+in the JSON body. Verify receipt separately from SMTP acceptance.
