@@ -389,3 +389,13 @@
 - Deployment and configuration. Backed up the prior restricted ACL. Invoked restoration successfully against the existing baseline before enabling. Reloaded without restart, verified the mounted ACL hash and 41 exact readwrite entries. Mid-February interpreted as through 15 February 2027 China time. Persistent fitcoo-restore.timer active for 15 February 16:00 UTC (18:00 SAST). Verify actual restoration then or close earlier on confirmed completion. Separate tester revocation remains outstanding.
 - Live verification. Original login received real ME001 report 27 by 11:00:53 UTC and an unrelated MQTT 5 publish was denied with reason 135. No physical commands sent. Alan must confirm desktop receipt, replies and all hardware results. Never publish the prefilled 101 server-change payload.
 - Gates. Any shared password holder can read reports and command these bikes over plaintext during the exception. Supervised factory testing only. Secure transport and credential review before field use, APN, GPS, dashboard, training, approvals, UAT, access cleanup and maintenance warnings remain open.
+
+## 2026-12-31 — Factory MQTT outage and recovery
+
+- Implementation. Incident response only. The VPS journal records hypervisor-initiated shutdowns on 29 December at 21:57 UTC and 30 December at 00:06 UTC. Both host-network brokers exited cleanly at 21:57:28 UTC on 29 December and were still stopped on inspection despite unless-stopped. Provider reason and Docker restart failure remain unexplained.
+- Testing. External IPv4 MQTT CONNECT received anonymous refusal code 5 on both ports after recovery. TLS hostname and trust checks passed on 8883.
+- Commit and push. Evidence only on codex/fitcoo-recovery-20261231 for atomic publication with main from e35aa22.
+- Merge. Direct fast-forward, no merge commit.
+- Deployment and configuration. Started the existing legacy and standalone brokers on srv2205848 at 10:25:24 UTC. No credential, firewall, ACL or restart policy changes. February restoration timer still active.
+- Live verification. Factory observer reconnected, fleet ingestion authenticated on 8883 and ME016 authenticated on 1883 at 12:25:34 SAST. No commands issued.
+- Gates. Verify Alan's desktop, hardware replies and recovery on future boot. Investigate provider events and service monitoring. Existing supervised factory-only restriction, February rollback verification, tester cleanup, maintenance warnings, field security, APN, GPS, data, training, UAT and approvals remain open.
