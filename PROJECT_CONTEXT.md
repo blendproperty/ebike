@@ -399,3 +399,4 @@
 - Deployment and configuration. Started the existing legacy and standalone brokers on srv2205848 at 10:25:24 UTC. No credential, firewall, ACL or restart policy changes. February restoration timer still active.
 - Live verification. Factory observer reconnected, fleet ingestion authenticated on 8883 and ME016 authenticated on 1883 at 12:25:34 SAST. No commands issued.
 - Gates. Verify Alan's desktop, hardware replies and recovery on future boot. Investigate provider events and service monitoring. Existing supervised factory-only restriction, February rollback verification, tester cleanup, maintenance warnings, field security, APN, GPS, data, training, UAT and approvals remain open.
+- Follow-up live evidence. The observer recorded a fresh ME016 report 27 at 12:26:48 SAST (1798712808165 ms, count increased from 5 to 6). Recovery record 9f892c0 verified on both remote branches.
