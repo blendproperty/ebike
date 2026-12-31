@@ -1,0 +1,17 @@
+[Unit]
+Description=Check eBike MQTT listeners and recover failed brokers
+After=docker.service
+ConditionPathExists=!/etc/ebike-mqtt-guard.disabled
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I -B /usr/local/sbin/ebike-mqtt-guard.py --recover-local
+TimeoutStartSec=130
+RuntimeDirectory=ebike-mqtt-guard
+RuntimeDirectoryPreserve=yes
+RuntimeDirectoryMode=0700
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+UMask=0077

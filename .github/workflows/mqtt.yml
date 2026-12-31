@@ -1,0 +1,24 @@
+name: Public MQTT availability
+on:
+  schedule:
+    - cron: '3-58/5 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main, codex/mqtt-watchdog]
+    paths: ['deploy/mqtt-pilot/watchdog/**', '.github/workflows/mqtt.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify both MQTT listeners from outside the VPS
+        run: |
+          python3 deploy/mqtt-pilot/watchdog/guard.py || {
+            sleep 20
+            python3 deploy/mqtt-pilot/watchdog/guard.py
+          }

@@ -1,0 +1,11 @@
+[Unit]
+Description=Check eBike MQTT on boot and every 30 seconds
+
+[Timer]
+OnBootSec=30s
+OnUnitInactiveSec=30s
+AccuracySec=1s
+Unit=ebike-mqtt-guard.service
+
+[Install]
+WantedBy=timers.target
